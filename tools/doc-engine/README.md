@@ -79,7 +79,21 @@ dotnet run --project . -- catalog                              # decision matric
 dotnet run --project . -- catalog feature-plan                 # blocks available to one doc type
 dotnet run --project . -- outline <path/to/doc.md>             # print derived views
 dotnet run --project . -- outline <path/to/doc.md> --write     # inject the index in place
+dotnet run --project . -- ids <path/to/doc.md>                # list each block's stable id
+dotnet run --project . -- ids <path/to/doc.md> --write        # stamp an opaque <!-- id: bN --> into every block that lacks one
+dotnet run --project . -- onchange <path/to/doc.md>            # the instance's onChange script handler, if any
+dotnet run --project . -- reviewers <path/to/doc.md>           # fresh agents that review a change (judge by default)
+dotnet run --project . -- checks <path/to/doc.md>              # deterministic check scripts that block a change
+dotnet run --project . -- rubric <path/to/doc.md>              # the doctype's rubric criteria
+dotnet run --project . -- grading <path/to/doc.md>             # the grading plan: one judge section per scope (doc, then each present block type)
 ```
+
+The last four drive the **on-change reaction pipeline** — `validate` (structure) then
+`checks` (deterministic scripts) both **block**, then `reviewers` (fresh agents) **advise** —
+the judge spawned once per `grading` section, so each call grades one scope against one
+small rubric (the doc against the doctype's, each present block type against its own) —
+all fed back to the session. A doc type opts in via its `reviewers:`/`checks:` fields; see the
+"Wire a doc type's on-change reactions" action in `guides/extend-the-doc-engine.guide.md`.
 
 The data root is found by walking up from the working directory for
 `_schema/kind.schema.yaml`; pass `--root <dir>` to override.
@@ -87,7 +101,10 @@ The data root is found by walking up from the working directory for
 ## Instance syntax
 
 A leading `---` YAML block is the doc's front matter — visible, validated against
-the doctype's `attrs`. Singleton blocks are top-level; collection blocks grouped:
+the doctype's `attrs`. Any doc may also carry an optional **`onChange`** — a universal
+handler pointer (a relative path under `.claude/agents`, `.claude/hooks`, or `scripts/`)
+the engine validates but never runs; a dispatcher reads it via `docengine onchange <doc>`.
+Singleton blocks are top-level; collection blocks grouped:
 
 ```md
 ---
@@ -106,8 +123,17 @@ status: blocked
 **Goal.** ...
 ```
 
-- `key: value` lines under the (sub)header are scalar attrs (status, lean, caveat).
-- An optional `<!-- id: <slug> -->` comment pins a stable, agent-oriented handle on a
-  block — only when something references it across edits; most blocks omit it.
+- `key: value` lines under the (sub)header are scalar attrs (status, lean, caveat). An
+  attr declared `inHeading` is read from the leading ordinal of the member's own heading
+  (e.g. a step's `id` in `##### 1. <title>`, which a `pattern` constrains) so the enforced
+  handle reads as a visible step number; an attr may also declare a `pattern` regex the value
+  must match (the open-ended sibling of `enum`).
+- A collection block may `composes: [<child-type>…]`; its members then nest two heading levels
+  deeper as `##### child` blocks (e.g. a `guide`'s `### procedure` → `##### N. step`, one level skipped
+  so the nesting reads at a glance), each validated
+  in turn — a parent that composes a type requires at least one such child. A label — a `- **Label:**`
+  bullet or a bare `**Label:**` lead-in (bare only counts when the name is declared) — attaches to whichever
+  block in the nesting chain *declares* it, so a parent's labels may bracket its children (before *and*
+  after). See ADR 0016 and ADR 0017.
 - Final on-disk syntax should match the render repo's parser — the model here is
   parser-agnostic.

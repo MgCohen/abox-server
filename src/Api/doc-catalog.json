@@ -18,6 +18,11 @@
           "kind": "string",
           "required": "false"
         },
+        "composes": {
+          "kind": "list",
+          "required": "false",
+          "of": "string"
+        },
         "description": {
           "kind": "string",
           "required": "true"
@@ -44,6 +49,16 @@
           "rule": "requires_when",
           "when": "collection",
           "then": "group"
+        },
+        {
+          "rule": "requires_when",
+          "when": "composes",
+          "then": "collection"
+        },
+        {
+          "rule": "references",
+          "field": "composes",
+          "by": "type"
         }
       ]
     },
@@ -74,9 +89,19 @@
           "kind": "attrs",
           "required": "false"
         },
+        "checks": {
+          "kind": "list",
+          "required": "false",
+          "of": "string"
+        },
         "rubric": {
           "kind": "strmap",
           "required": "false"
+        },
+        "reviewers": {
+          "kind": "list",
+          "required": "false",
+          "of": "string"
         }
       },
       "constraints": [
@@ -149,6 +174,17 @@
         "type": "markdown"
       }
     },
+    "model": {
+      "type": "model",
+      "description": "The domain shape \u2014 type sketches, interface surfaces, or a diagram; fenced code and ASCII diagrams are welcome here.",
+      "rubric": {
+        "shape-not-prose": "Shows the shape (types, interfaces, a diagram) \u2014 no prose restating what the sketch already says.",
+        "warranted": "Every element fits the doc\u0027s subject or context \u2014 nothing invented that the design neither names, extends, nor implies."
+      },
+      "body": {
+        "type": "markdown"
+      }
+    },
     "open-question": {
       "type": "open-question",
       "collection": "true",
@@ -204,6 +240,31 @@
         },
         "caveat": {
           "type": "string"
+        }
+      },
+      "body": {
+        "type": "markdown"
+      }
+    },
+    "procedure": {
+      "type": "procedure",
+      "collection": "true",
+      "group": "Procedures",
+      "composes": [
+        "step"
+      ],
+      "description": "One self-contained how-to within a guide \u2014 context, ordered steps, and a stated outcome a reader can recognize.",
+      "rubric": {
+        "title-gerund": "The title names the activity as a gerund phrase (\u0022Adding a hook\u0022), not an imperative (\u0022Add a hook\u0022).",
+        "outcome-prose": "Outcome is one to three lines of prose a human or agent can act on \u2014 what you end with and how you\u0027d know it worked; it may name a command to run, not a bare file path.",
+        "steps-present": "Has at least one step."
+      },
+      "labels": {
+        "Context": {
+          "required": "true"
+        },
+        "Outcome": {
+          "required": "true"
         }
       },
       "body": {
@@ -276,13 +337,39 @@
         "type": "markdown"
       }
     },
+    "step": {
+      "type": "step",
+      "description": "One ordered instruction within a procedure \u2014 the heading reads \u0022N. \u003Cimperative\u003E\u0022, its leading ordinal is the enforced id, with an optional Condition and details.",
+      "rubric": {
+        "imperative": "A single concrete instruction the reader can act on, not a paragraph of context.",
+        "id-grammar": "The id reads N, then N.M for a sub-step or N.a for a branch."
+      },
+      "attrs": {
+        "id": {
+          "type": "string",
+          "pattern": "^\\d\u002B(\\.\\d\u002B)*(\\.[a-z])?$",
+          "inHeading": "true",
+          "required": "true"
+        }
+      },
+      "labels": {
+        "Condition": {
+          "required": "false"
+        }
+      },
+      "body": {
+        "type": "markdown",
+        "required": "false"
+      }
+    },
     "summary": {
       "type": "summary",
       "description": "One-paragraph what-and-why at the very top.",
       "rubric": {
         "outcome-first": "Outcome-first \u2014 state the objective and what \u0022done\u0022 means, concretely.",
         "tight": "One tight paragraph of real prose, not a bullet skeleton or a wall.",
-        "standalone": "Understandable with no prior context."
+        "standalone": "Understandable with no prior context.",
+        "on-subject": "Stays on the document\u0027s subject \u2014 what it is and what it helps you do; never explains how the doc type, its sections, or the format work."
       },
       "body": {
         "type": "markdown"
@@ -308,6 +395,7 @@
         "summary",
         "context",
         "scope",
+        "model",
         "decision",
         "phase",
         "verification",
@@ -327,17 +415,48 @@
           "default": "draft"
         }
       },
+      "checks": [
+        "scripts/check-paths-resolve.sh",
+        "scripts/check-index-fresh.sh"
+      ],
       "rubric": {
-        "coverage": "Every load-bearing part of the dump has a block; nothing significant dropped.",
-        "right-type": "Each piece sits in the right block type (settled \u2192 decision, open \u2192 open-question, steps \u2192 phase).",
+        "coverage": "No significant aspect of the subject lacks a block \u2014 a cold reader finds no load-bearing gap.",
+        "right-type": "Each piece sits in the right block type (settled \u2192 decision, open \u2192 open-question, steps \u2192 phase, shapes \u2192 model).",
         "no-filler": "No filler blocks \u2014 each carries real substance.",
-        "standalone": "The doc stands alone \u2014 no references to the dump, prior chat, or earlier drafts.",
+        "standalone": "The doc stands alone \u2014 no references to prior chat, earlier drafts, or material the reader cannot open.",
         "concrete": "Names real files and symbols, not vague gestures.",
-        "reuse-first": "Each phase leads with what it reuses before what it adds.",
-        "open-lean": "Open questions are genuinely open and carry a recommended lean.",
+        "one-home": "Every enumerable fact (a list, layout, inventory, or interface) has one home block \u2014 shapes \u2192 model, boundaries \u2192 scope, choices \u2192 decision, sequencing \u2192 phase; other blocks reference it, never restate it. Narrative overlap is fine; readability outranks purity.",
         "verify-real": "Verification runs a real end-to-end behaviour, not just build/typecheck.",
         "prose": "Prose is substantive where it matters; bold marks labels, not emphasis."
-      }
+      },
+      "reviewers": [
+        "judge",
+        "fact-check"
+      ]
+    },
+    "guide": {
+      "docType": "guide",
+      "description": "A how-to whose procedures are an independent menu \u2014 start from whichever matches your task; each carries context, ordered steps, and a stated outcome, read by a human or an agent.",
+      "blocks": [
+        "summary",
+        "procedure",
+        "open-question"
+      ],
+      "required": [
+        "summary",
+        "procedure"
+      ],
+      "rubric": {
+        "coverage": "The procedures cover the distinct tasks a reader comes to this guide to perform.",
+        "outcome-each": "Every procedure states a concrete, recognizable outcome the reader can confirm.",
+        "steps-concrete": "Steps are concrete imperative instructions, not vague guidance.",
+        "mentions-resolve": "A step that mentions another procedure\u0027s step refers to one that exists.",
+        "one-subject": "The guide stays on one subject; unrelated tasks belong in another guide."
+      },
+      "reviewers": [
+        "judge",
+        "walk-guide"
+      ]
     },
     "research": {
       "docType": "research",
@@ -365,17 +484,25 @@
           "default": "draft"
         }
       },
+      "checks": [
+        "scripts/check-paths-resolve.sh",
+        "scripts/check-index-fresh.sh"
+      ],
       "rubric": {
         "coverage": "Every investigated question, key source, and the conclusion has a block.",
         "right-type": "Content sits in the right block (questions \u2192 question, sources \u2192 quotation, conclusion \u2192 outcome).",
         "no-filler": "No filler blocks.",
-        "standalone": "The doc stands alone \u2014 no references to the source, prior chat, or drafts.",
+        "standalone": "The doc stands alone \u2014 no references to prior chat or earlier drafts (cited sources are fine).",
         "sourced": "Every claim ties to a cited source; no unsupported assertions.",
         "headline-first": "The summary leads with the finding, not a buried conclusion.",
         "expectation-vs-outcome": "The outcome says whether the result matched the expected-result.",
         "questions-answered": "Each question is actually answered.",
         "prose": "Prose is substantive; bold marks labels, not emphasis."
-      }
+      },
+      "reviewers": [
+        "judge",
+        "fact-check"
+      ]
     },
     "rubric": {
       "docType": "rubric",
