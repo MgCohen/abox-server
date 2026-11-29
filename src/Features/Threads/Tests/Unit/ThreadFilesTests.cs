@@ -60,7 +60,7 @@ public sealed class ThreadFilesTests : IDisposable
     }
 
     [Rule("ThreadFiles refuses to read or write through a symlink out of the folder")]
-    [Fact]
+    [SymlinkFact]
     public async Task Symlinked_escapes_are_refused()
     {
         var files = NewFiles();

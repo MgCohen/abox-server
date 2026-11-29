@@ -61,7 +61,7 @@ public sealed class ClaudeProducerTests
             Directory.CreateDirectory(Path.Combine(repo, ".abox"));
             var feat = Directory.CreateDirectory(Path.Combine(repo, "feat")).FullName;
             File.WriteAllText(Path.Combine(feat, "on-turn.hook"),
-                "on: [TurnEnded]\nmode: notify\nrun: cat > got.json\n");
+                "on: [TurnEnded]\nmode: notify\nrun: " + StdinCapture.To("got.json") + "\n");
 
             var payload = """{"session_id":"sess-9","hook_event_name":"Stop","last_assistant_message":"hi"}""";
             var outcome = await Cli.EmitTurnEndedAsync(repo, payload);
@@ -163,7 +163,7 @@ public sealed class ClaudeProducerTests
             Directory.CreateDirectory(Path.Combine(repo, ".abox"));
             var feat = Directory.CreateDirectory(Path.Combine(repo, "feat")).FullName;
             File.WriteAllText(Path.Combine(feat, "on-turn.hook"),
-                "on: [TurnEnded]\nmode: notify\nrun: cat > got.json\n");
+                "on: [TurnEnded]\nmode: notify\nrun: " + StdinCapture.To("got.json") + "\n");
 
             Environment.SetEnvironmentVariable(ClaudeAgentLauncher.SuppressEnv, "1");
             var outcome = await Cli.EmitTurnEndedAsync(repo, """{"session_id":"s"}""");
