@@ -1,3 +1,5 @@
+> **PARKED EXPLORATION** — paused, not legacy. Anchor + active direction: [README.md](README.md) → *Invariants* + *Document map*. Resume when this thread is picked back up.
+
 # Spike Phase 2 — Expansion
 
 > Branch `claude/csharp-snippet-merge-expand`, stacked on the baseline PR (#106).
@@ -61,6 +63,10 @@ unscoped, exactly as the baseline left them. `IfElse` confirmed where this bites
 the moment branches share outer variables. That's 2b.
 
 ## Status — 2b (scope model) DONE ✅
+
+> **Superseded by the building-style pass** (`BUILDING-STYLE.md`): `Ref` is gone (a `Var` is now an
+> `Expr`, used bare), `Lit` is generic, field order is variable-first, and the bases are
+> `Expr<T>`/`Stmt`. The snippet below shows the 2b-era API and no longer matches the code.
 
 Variable names stop being strings and become typed **handles**. A declaration *binds*
 a handle; uses *reference* it. The name is chosen once, on the handle, never re-spelled
